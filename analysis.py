@@ -53,6 +53,18 @@ def clean_data(df):
     
     # Replace -200 values (missing data indicator) with NaN
     df_clean = df_clean.replace(-200, np.nan)
+    print("Sample values from CO(GT):", df_clean["CO(GT)"].head(10).tolist())
+    print("Data types:", df_clean.dtypes)
+    print("Any -200 left?", (df_clean == -200).any().any())
+
+    # Replace any string version of -200 with NaN
+    df_clean = df_clean.applymap(
+        lambda x: np.nan if str(x).strip().replace('.0', '') == "-200" else x
+    )
+
+    # Convert all numeric-looking columns to actual numbers
+    for col in df_clean.columns:
+        df_clean[col] = pd.to_numeric(df_clean[col], errors='ignore')
     
     # Convert date and time columns
     df_clean['Date'] = pd.to_datetime(df_clean['Date'], format='%d/%m/%Y')

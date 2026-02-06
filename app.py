@@ -60,7 +60,7 @@ def main():
     """)
     
     # Load and cache data
-    @st.cache_data
+   # @st.cache_data
     def load_and_clean_data():
         """Load and clean the air quality data."""
         raw_data = load_data("data/AirQualityUCI.csv")
@@ -68,13 +68,20 @@ def main():
             return clean_data(raw_data)
         return None
     
-    # Load data
+       # Load data
     with st.spinner("Loading air quality data..."):
         df = load_and_clean_data()
     
     if df is None:
         st.error("Could not load the air quality dataset. Please check if 'data/AirQualityUCI.csv' exists.")
         return
+    
+    # Sidebar pollutant selector
+    pollutant_options = ["CO(GT)", "NO2(GT)", "C6H6(GT)", "T", "RH", "AH"]
+    selected_pollutant = st.sidebar.selectbox(
+        "Select pollutant for time series",
+        pollutant_options
+    )
     
     # Key Metrics - KPI Boxes
     st.markdown('<h2 class="section-header">Key Metrics</h2>', unsafe_allow_html=True)
@@ -102,16 +109,16 @@ def main():
     # Visualizations
     st.markdown('<h2 class="section-header">Data Visualizations</h2>', unsafe_allow_html=True)
     
-    # Base charts as required
     col1, col2 = st.columns(2)
     
     with col1:
-        st.subheader("CO Concentration Over Time")
-        co_plot = plot_co_over_time(df)
-        if co_plot:
-            st.pyplot(co_plot)
-        else:
-            st.warning("No CO data available for plotting")
+        st.subheader(f"{selected_pollutant} Concentration Over Time")
+        fig, ax = plt.subplots()
+        ax.plot(df["Date"], df[selected_pollutant], color="green")
+        ax.set_xlabel("Date")
+        ax.set_ylabel(selected_pollutant)
+        ax.set_title(f"{selected_pollutant} Over Time")
+        st.pyplot(fig)
     
     with col2:
         st.subheader("Temperature vs Absolute Humidity")
